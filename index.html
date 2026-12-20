@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zsófi💞</title>
+<meta name="claude:search" content="A 3D ASCII art rose in pink and white, rendered in dense coloured text characters on a black terminal screen with scanlines and glitch flickers. It starts as a single glowing dot, grows into a closed bud and slowly blooms while rotating, then keeps slowly turning, floating and pulsing like a heartbeat while petals drift down, as a song plays and its lyrics appear line by line in time with it. Opens with a terminal-style intro; made for phones, in the style of the code-flower videos on TikTok.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030203;--ink:#f6e9f0;--pink:#ff8fb8;--dim:#8d7482}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;padding:12px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000059 2px 3px);z-index:9}
+#stage{position:relative;touch-action:manipulation;cursor:pointer}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#glow{filter:blur(5px) saturate(1.4);opacity:.8}
+#msg{text-align:center;min-height:5em;margin-top:2px;max-width:34ch}
+#msg h1{font-size:clamp(28px,8.5vw,44px);line-height:1.05;margin:0 0 8px;color:var(--pink);font-weight:700;text-shadow:0 0 16px #ff4d8d99,2px 0 #00e5ff55,-2px 0 #ff004c66}
+#msg p{margin:0;color:#e6cfda;font-size:14px;min-height:3em}
+#msg h1.lyric{font-size:clamp(19px,5.6vw,28px);line-height:1.2;min-height:2.4em;display:flex;align-items:flex-end;justify-content:center}
+#msg p.next{color:var(--dim);opacity:.75}
+#sync{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:6;background:#000c;border:1px solid #4a3440;border-radius:4px;padding:8px 10px;font-size:12px;color:var(--dim)}
+#sync textarea{display:block;width:100%;height:40vh;margin-top:6px;background:#000;color:var(--ink);border:1px solid #4a3440;font:12px/1.4 "JetBrains Mono",monospace;user-select:text;-webkit-user-select:text}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+#intro{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:28px;z-index:5;transition:opacity .8s}
+#term{white-space:pre-wrap;font-size:16px;line-height:1.7;max-width:30ch;margin:0 auto;width:100%;min-height:9em}
+#term .p{color:var(--pink)}
+#term .ok{color:#7dffb0}
+.cur{display:inline-block;width:.6em;height:1.15em;background:var(--pink);vertical-align:-.22em;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#open{display:block;margin:28px auto 0;background:none;border:1.5px solid var(--pink);color:var(--pink);font:700 17px "JetBrains Mono",monospace;padding:12px 30px;min-height:48px;border-radius:4px;cursor:pointer;opacity:0;transition:opacity .6s;box-shadow:0 0 22px #ff4d8d44}
+#open.on{opacity:1}
+#open:active{background:#ff8fb822}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+</style>
+</head>
+<body>
+<div id="intro">
+  <div id="term"></div>
+  <button id="open" type="button" disabled>[ nyisd meg ]</button>
+</div>
+
+<div id="stage"><canvas id="glow"></canvas><canvas id="art"></canvas></div>
+<div id="msg"><h1 id="title"></h1><p id="note"></p></div>
+
+<script>
+{
+// ---- personalise here ----
+const NAME  = "Zsófi";   // her name, e.g. "Mia" (leave empty for "you")
+const SONG  = "cover.mp3";   // the song, kept next to this page
+
+// ---- lyrics ----
+// Option A (easiest): paste the lyrics between the backticks, one line per line.
+// Leave an empty line where you want a pause with no words on screen.
+// The lines get spread evenly across the song from FIRST_LINE_AT onwards.
+const LYRICS_TEXT = `
+I love you, I love you, I told you I do
+It's all I've ever felt, I've never felt so well
+And if you don't know it, I wrote you this tune
+To be here loving you when I'm in the tomb
+I've eddied the heart now, from Dublin to Paris
+And if there was sunshine, it was never on me
+So close, the rain, so pronounced is the pain, yeah
+
+Well, I love you, imagine a world without you
+It's only ever you, I only think of you
+And if it's a blessing, I want it for you
+If I must have a future, I want it with you
+System in our hearts, you only had it before
+You only open the window, never open up the door
+And I love you, I love you, told you I do
+
+Selling genocide and half-cut pride, I understand
+I had to be there from the start, I had to be the fuckin' man
+It was a clamber of the life, I sucked the ring off every hand
+Had 'em plying me with drink, even met with their demands
+When the cherries lined up I kept the spoilings for myself
+Till I had thirty ways of dying looking at me from the shelf
+Cloud-parting smile I had, a real good child I was
+But this island's run by sharks with children's bones stuck in their jaws
+Now the morning's filled with cokeys tryna talk you through it all
+Is their mammy Fine Gael and is their daddy Fianna Fáil?
+And they say they love the land but they don't feel it go to waste
+Put a mirror to the youth and they will only see their face
+Makes flowers read like broadsheets, every young man wants to die
+Say it to the man who profits and the bastard walks by
+And the bastard walks by and the bastard walks by
+Say it to him fifty times and still the bastard won't cry
+Would I lie?
+
+I love you, I love you, I told you I do
+It's all I've ever felt, I've never felt so well
+And if you don't know it, I wrote you this tune
+To be here loving you when I'm in the tomb
+System in our hearts, you only had it before
+Echo, echo, echo, the lights, they go
+The lights, they go, the lights, they go, echo, echo
+
+Selling genocide and half-cut pride, I understand
+I had to be there from the start, I had to be the fuckin' man
+It was a clamber of the life, I sucked the ring off every hand
+Had 'em plying me with drink, even met with their demands
+And I loved you like a penny loves the pocket of a priest
+And I'll love you till the grass around my gravestone is deceased
+And I'm heading for the cokeys, I will tell them 'bout it all
+About the gall of Fine Gael and the fail of Fianna Fáil
+Now the flowers read like broadsheets, every young man wants to die
+Say it to the man who profits and the bastard walks by
+And the bastard walks by and the bastard walks by
+Say it to him fifty times and still the bastard won't cry
+Would I lie?
+`;
+const FIRST_LINE_AT = 20;      // seconds into the song when the singing starts
+
+// Option B (exact timing): one entry per line, [seconds into the song, "line"].
+// If this has anything in it, it is used instead of LYRICS_TEXT.
+// Use "" as the line for a pause. Open the page with ?sync on the end of the
+// address to tap along to the song and get this list filled in for you.
+const LYRICS = [
+  [0.7, "I love you, I love you, I told you I do"],
+  [5.0, "It's all I've ever felt, I've never felt so well"],
+  [9.3, "And if you don't know it, I wrote you this tune"],
+  [13.6, "To be here loving you when I'm in the tomb"],
+  [17.9, "I've eddied the heart now, from Dublin to Paris"],
+  [22.3, "And if there was sunshine, it was never on me"],
+  [26.2, "So close, the rain, so pronounced is the pain, yeah"],
+  [50.9, ""],
+  [52.1, "Well, I love you, imagine a world without you"],
+  [55.5, "It's only ever you, I only think of you"],
+  [59.7, "And if it's a blessing, I want it for you"],
+  [64.2, "If I must have a future, I want it with you"],
+  [68.7, "System in our hearts, you only had it before"],
+  [72.3, "You only open the window, never open up the door"],
+  [76.6, "And I love you, I love you, told you I do"],
+  [86.7, ""],
+  [101.6, "Selling genocide and half-cut pride, I understand"],
+  [105.2, "I had to be there from the start, I had to be the fuckin' man"],
+  [109.5, "It was a clamber of the life, I sucked the ring off every hand"],
+  [113.6, "Had 'em plying me with drink, even met with their demands"],
+  [117.8, "When the cherries lined up I kept the spoilings for myself"],
+  [121.9, "Till I had thirty ways of dying looking at me from the shelf"],
+  [126.1, "Cloud-parting smile I had, a real good child I was"],
+  [130.5, "But this island's run by sharks with children's bones stuck in their jaws"],
+  [134.7, "Now the morning's filled with cokeys tryna talk you through it all"],
+  [138.9, "Is their mammy Fine Gael and is their daddy Fianna Fáil?"],
+  [143.1, "And they say they love the land but they don't feel it go to waste"],
+  [147.3, "Put a mirror to the youth and they will only see their face"],
+  [151.5, "Makes flowers read like broadsheets, every young man wants to die"],
+  [155.7, "Say it to the man who profits and the bastard walks by"],
+  [159.9, "And the bastard walks by and the bastard walks by"],
+  [164.5, "Say it to him fifty times and still the bastard won't cry"],
+  [168.3, "Would I lie?"],
+  [173.8, ""],
+  [177.9, "I love you, I love you, I told you I do"],
+  [181.7, "It's all I've ever felt, I've never felt so well"],
+  [186.0, "And if you don't know it, I wrote you this tune"],
+  [190.3, "To be here loving you when I'm in the tomb"],
+  [194.5, "System in our hearts, you only had it before"],
+  [198.5, "Echo, echo, echo, the lights, they go"],
+  [202.3, "The lights, they go, the lights, they go, echo, echo"],
+  [208.9, ""],
+  [209.0, "Selling genocide and half-cut pride, I understand"],
+  [211.1, "I had to be there from the start, I had to be the fuckin' man"],
+  [218.8, "It was a clamber of the life, I sucked the ring off every hand"],
+  [223.2, "Had 'em plying me with drink, even met with their demands"],
+  [227.4, "And I loved you like a penny loves the pocket of a priest"],
+  [231.5, "And I'll love you till the grass around my gravestone is deceased"],
+  [235.8, "And I'm heading for the cokeys, I will tell them 'bout it all"],
+  [239.9, "About the gall of Fine Gael and the fail of Fianna Fáil"],
+  [244.0, "Now the flowers read like broadsheets, every young man wants to die"],
+  [248.3, "Say it to the man who profits and the bastard walks by"],
+  [252.6, "And the bastard walks by and the bastard walks by"],
+  [256.9, "Say it to him fifty times and still the bastard won't cry"],
+  [260.7, "Would I lie?"],
+];
+
+const SONG_SPIN = .12;   // how fast the rose turns during the song (bigger = faster, 0 = still)
+
+const TAP_SPIN = 2.5;    // extra spin added each time the rose is tapped during the song
+
+const HEARTBEAT = 2.2;   // how strong the heartbeat pulse is (1 = the old subtle one, 0 = off)
+const PETALS = 2;       // how many petals fall (1 = the old amount, 0 = none)
+
+const SPIN_PETALS = 3;   // while spun up by a tap: how many times more petals fall (0 = no extra)
+const SPIN_SHINE = 1;    // while spun up by a tap: how much the rose shines (0 = no shine)
+
+const FALLBACK_TITLE = "I Love You";   // shown if there are no lyrics yet
+// --------------------------
+
+const W = 104, H = 70, ROWC = H*.6, KU = 21;   // grid, centre row, rows per world unit
+const RAMP = ".,:;~=+*xo%#&@";
+const LAY = [3,4,5,6,6,7], NL = LAY.length, NS = 30, NW = 22;
+let ct = Math.cos(.62), st = Math.sin(.62), rowOff = 0;
+const L = (() => { const v = [-.45,.75,.55], m = Math.hypot(...v); return v.map(x => x/m); })();
+const cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const sm = (a,b,x) => { const t = cl((x-a)/(b-a)); return t*t*(3-2*t); };
+const lerp = (a,b,t) => a + (b-a)*t;
+
+// palettes: pink amount x brightness, plus yellow centre
+const PL = 6, BL = 14, COLS = [];
+for (let p = 0; p < PL; p++) for (let b = 0; b < BL; b++) {
+  const k = p/(PL-1), br = .16 + 1.1*(b/(BL-1))**.85;
+  const c = [lerp(255,238,k), lerp(238,62,k), lerp(244,128,k)].map(v => Math.min(255, Math.round(v*br)));
+  COLS.push(`rgb(${c})`);
+}
+for (let b = 0; b < BL; b++) { const br = .25 + .9*b/(BL-1); COLS.push(`rgb(${[255,206,84].map(v => Math.min(255, Math.round(v*br)))})`); }
+const YEL = PL*BL;
+const buckets = COLS.map(() => []);
+
+// buffers
+const N = W*H, zb = new Float32Array(N), lum = new Float32Array(N), pk = new Float32Array(N), yl = new Uint8Array(N);
+const PTS = (NS+1)*(NW+1);
+const PX = new Float32Array(PTS), PY = new Float32Array(PTS), PZ = new Float32Array(PTS);
+const rs = new Float32Array(NS+1), ys = new Float32Array(NS+1);
+const hash = i => { const x = Math.sin(i*127.1 + 311.7)*43758.5453; return x - Math.floor(x); };
+
+let ASP = .6, dis = -1;   // dissolve progress, -1 = whole
+
+function plot(col, row, z, l, p, idx, y){
+  // shatter: points fly off to the right, right side first
+  if (dis > 0) {
+    const h1 = hash(idx), h2 = hash(idx + 7.3), delay = (1 - col/W)*.5 + h1*.15, e = cl((dis - delay)/.55);
+    if (e > 0) {
+      if (h2 < e*.9) return;
+      col += e*e*60*(.5 + h1); row += (h2 - .5)*e*14 - e*e*6; l *= 1 - e*.4;
+    }
+  }
+  col = Math.round(col); row = Math.round(row);
+  if (col < 0 || col >= W || row < 0 || row >= H) return;
+  const i = row*W + col;
+  if (z <= zb[i]) return;
+  zb[i] = z; lum[i] = l; pk[i] = p; yl[i] = y ? 1 : 0;
+}
+
+function render(o, sc, yaw){
+  zb.fill(-1e9);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  let gid = 0;
+  for (let li = 0; li < NL; li++) {
+    const ok = sm(0, 1, (o - (NL-1-li)*.08)/.6), n = LAY[li];
+    const th = lerp(.04 + .035*li, .3 + .15*li, ok), curl = lerp(-.25, .35 + .16*li, ok);
+    const len = .52 + .13*li, hs = Math.PI/n*1.32, cup = .2*ok;
+    let r = .015 + .022*li, y = -.035*li;
+    for (let i = 0; i <= NS; i++) {
+      const s = i/NS, a = th + curl*s*s;
+      if (i) { r += Math.sin(a)*len/NS; y += Math.cos(a)*len/NS; }
+      rs[i] = r; ys[i] = y;
+    }
+    for (let p = 0; p < n; p++) {
+      const phi0 = p*2*Math.PI/n + li*.61 + (p&1)*.12;
+      for (let i = 0; i <= NS; i++) {
+        const s = i/NS, wd = Math.min(1, .28 + s*2.2)*Math.sqrt(Math.max(0, 1 - (Math.max(0, (s-.72)/.28))**2));
+        for (let j = 0; j <= NW; j++) {
+          const w = -1 + 2*j/NW, ang = phi0 + w*hs*wd, rr = rs[i];
+          const x = rr*Math.cos(ang)*sc, z = rr*Math.sin(ang)*sc, yy = (ys[i] + cup*len*w*w*s)*sc;
+          const X = x*cy - z*sy, Z = x*sy + z*cy;
+          const k = i*(NW+1) + j;
+          PX[k] = X; PY[k] = yy*ct - Z*st; PZ[k] = yy*st + Z*ct;
+        }
+      }
+      for (let i = 0; i < NS; i++) for (let j = 0; j < NW; j++) {
+        const k = i*(NW+1) + j, a = k + NW + 1, b = k + 1;
+        const ax = PX[a]-PX[k], ay = PY[a]-PY[k], az = PZ[a]-PZ[k];
+        const bx = PX[b]-PX[k], by = PY[b]-PY[k], bz = PZ[b]-PZ[k];
+        let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+        const m = Math.hypot(nx, ny, nz) || 1; nx /= m; ny /= m; nz /= m;
+        const s = i/NS, w = Math.abs(-1 + 2*j/NW);
+        const diff = Math.abs(nx*L[0] + ny*L[1] + nz*L[2]);
+        const rim = (1 - Math.abs(nz))**2;
+        let l = (.42 + .58*s**.5)*(.72 + .28*li/(NL-1))*(.3 + .7*diff) + .3*rim*s;
+        if (w > .86) l *= .55;              // dark petal edges
+        if (s > .93) l = l*.8 + .15;        // bright curled tip
+        const pinkAmt = cl(.95 - .75*s + .3*(1 - li/(NL-1))*(1 - s));
+        plot(ROWC*0 + W/2 + PX[k]*KU/ASP, ROWC + rowOff - PY[k]*KU, PZ[k], l, pinkAmt, gid++, 0);
+      }
+    }
+  }
+  // yellow heart of the rose, visible once open
+  if (o > .45) for (let i = 0; i < 70; i++) {
+    const a = hash(i)*6.283, r = Math.sqrt(hash(i+50))*.075*sc, yy = (.14 + hash(i+90)*.04)*sc;
+    const x = r*Math.cos(a), z = r*Math.sin(a), X = x*cy - z*sy, Z = x*sy + z*cy;
+    plot(W/2 + X*KU/ASP, ROWC + rowOff - (yy*ct - Z*st)*KU, yy*st + Z*ct + .02, .55 + hash(i+3)*.45, 0, 90000 + i, 1);
+  }
+}
+
+// ---- drawing ----
+const stage = document.getElementById('stage'), art = document.getElementById('art'), glow = document.getElementById('glow');
+const ctx = art.getContext('2d'), gtx = glow.getContext('2d');
+let fs = 6, cw = 3.6, lh = 6, dpr = 1;
+const FONT = s => `700 ${s}px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace`;
+
+function size(){
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const aw = Math.min(innerWidth - 12, 680), ah = innerHeight*.62;
+  fs = Math.max(4, Math.min(aw/(W*.6), ah/H));
+  ctx.font = FONT(fs);
+  cw = ctx.measureText('M').width; lh = fs; ASP = cw/lh;
+  const w = W*cw, h = H*lh;
+  stage.style.width = w + 'px'; stage.style.height = h + 'px';
+  for (const c of [art, glow]) { c.width = Math.round(w*dpr); c.height = Math.round(h*dpr); }
+}
+
+let glitchRows = null;
+function paint(dot, ts){
+  for (const b of buckets) b.length = 0;
+  const RL = RAMP.length - 1;
+  for (let row = 0; row < H; row++) {
+    const shift = glitchRows && glitchRows.has(row) ? glitchRows.get(row) : 0;
+    for (let col = 0; col < W; col++) {
+      const i = row*W + col;
+      if (zb[i] < -1e8) continue;
+      const l = cl(lum[i]), bi = Math.round(l*(BL-1));
+      const ci = yl[i] ? YEL + bi : Math.round(pk[i]*(PL-1))*BL + bi;
+      const ch = shift ? "#$%&@01"[(col*7 + ts/40|0) % 7] : RAMP[Math.round(l*RL)];
+      buckets[ci].push(col + shift, row, ch);
+    }
+  }
+  for (const q of parts) {
+    const c = Math.round(q.x), r = Math.round(q.y);
+    if (c < 0 || c >= W || r < 0 || r >= H || zb[r*W + c] > -1e8) continue;
+    if (q.k) buckets[BL - 1].push(c, r, q.life > .3 ? '+' : '.');
+    else buckets[Math.round(.55*(PL-1))*BL + 12].push(c, r, q.ch);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0, 0, W*cw, H*lh);
+  ctx.font = FONT(fs); ctx.textBaseline = 'middle';
+  buckets.forEach((b, i) => {
+    if (!b.length) return;
+    ctx.fillStyle = COLS[i];
+    for (let j = 0; j < b.length; j += 3) ctx.fillText(b[j+2], b[j]*cw, (b[j+1] + .5)*lh);
+  });
+  if (dot > 0) {   // the single glowing seed before the bud grows
+    ctx.fillStyle = `rgba(255,220,235,${dot})`;
+    ctx.fillText('@', (W/2 - .5)*cw, ROWC*lh);
+    ctx.fillStyle = `rgba(255,120,170,${dot*.6})`;
+    for (const [dx,dy,c] of [[-1,0,'('],[1,0,')'],[0,-1,'.'],[0,1,"'"]]) ctx.fillText(c, (W/2 - .5 + dx)*cw, (ROWC + dy)*lh);
+  }
+  gtx.setTransform(1,0,0,1,0,0);
+  gtx.clearRect(0, 0, glow.width, glow.height);
+  gtx.drawImage(art, 0, 0);
+}
+
+// ---- timeline ----
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T = {dot:[0,1100], grow:[1100,2700], open:[2900,9400], done:9600};
+const easeOutBack = x => { const c = 1.4; return 1 + (c+1)*(x-1)**3 + c*(x-1)**2; };
+let R0 = 0, yawA = .5, spin = .32, spinBoost = 0, lastWhirl = 0, parts = [], nextPart = 0, running = false, finished = false, lastDraw = 0, disStart = 0, nextGlitch = 0, glitchEnd = 0;
+
+function loop(ts){
+  if (!running) return;
+  requestAnimationFrame(loop);
+  if (ts - lastDraw < 33) return;
+  const dt = Math.min(.1, (ts - (lastDraw || ts))/1000);
+  lastDraw = ts;
+  const now = ts - R0, ph = ([a,b]) => cl((now - a)/(b - a));
+  if (!finished && now >= T.done) { finished = true; onDone(); }
+  let sc = now < T.grow[0] ? 0 : Math.max(.04, easeOutBack(ph(T.grow)));
+  // after it opens: a slow tilt and float, a soft heartbeat, falling petals
+  // heartbeat, float and falling petals run even with reduced motion turned on in the system settings
+  const after = sm(T.done, T.done + 2500, now), at = (now - T.done)/1000;
+  // once it has bloomed and the song is playing, ease down to a slow turn
+  // (the turning runs even when the computer asks for reduced motion, since spinning is the point)
+  spin = lerp(.32, SONG_SPIN, sm(T.done, T.done + 2500, now)*(audio.paused ? 0 : 1)) + spinBoost;
+  spinBoost *= Math.exp(-dt*1.1);   // a tap's extra speed fades away over a few seconds
+  // while it's spun up: more petals fall and the rose shines
+  const whirl = Math.min(1, spinBoost/TAP_SPIN);
+  if (Math.abs(whirl - lastWhirl) > .01 || (whirl === 0 && lastWhirl)) {
+    lastWhirl = whirl < .01 ? 0 : whirl;
+    const g = lastWhirl*SPIN_SHINE;
+    art.style.filter = g ? `brightness(${1 + .3*g})` : '';
+    glow.style.filter = `blur(${5 + 5*g}px) saturate(${1.4 + .4*g}) brightness(${1 + .8*g})`;
+    glow.style.opacity = .8 + .2*Math.min(1, g);
+  }
+  yawA += spin*dt;
+  const tilt = .62 + after*.16*Math.sin(at*.8);
+  ct = Math.cos(tilt); st = Math.sin(tilt);
+  rowOff = after*1.4*Math.sin(at*1.1);
+  if (after > 0) {
+    const bp = (now % 1500)/1500;
+    sc *= 1 + after*HEARTBEAT*(.03*Math.exp(-(((bp - .05)/.045)**2)) + .02*Math.exp(-(((bp - .22)/.045)**2)));
+    if (ts > nextPart && !gone) {
+      nextPart = ts + (260 + Math.random()*320)/(PETALS*(1 + SPIN_PETALS*whirl));
+      const a = Math.random()*6.283;
+      parts.push(Math.random() < .7
+        ? {x: W/2 + Math.cos(a)*KU*.9/ASP, y: ROWC + Math.sin(a)*KU*.4, vx: (Math.random() - .5)*3, vy: 3 + Math.random()*4, ph: Math.random()*6, ch: "*,'~"[Math.random()*4|0], k: 0, life: 99}
+        : {x: W/2 + (Math.random() - .5)*KU*3/ASP, y: ROWC + (Math.random() - .7)*KU*1.6, vx: 0, vy: 0, ph: 0, ch: '+', k: 1, life: .5 + Math.random()*.6});
+    }
+  }
+  for (const q of parts) { q.x += (q.vx + Math.sin(ts/500 + q.ph)*2)*dt*(q.k ? 0 : 1); q.y += q.vy*dt; q.life -= dt; }
+  parts = parts.filter(q => q.y < H + 1 && q.life > 0);
+  let o = .5 - .5*Math.cos(Math.PI*ph(T.open));
+  if (now > T.done) o -= .03*(.5 + .5*Math.sin((now - T.done)/1300));
+  const yaw = yawA;
+  dis = disStart ? (ts - disStart)/1900 : -1;
+  if (dis > 1.25) {
+    if (gone) { running = false; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,art.width,art.height); gtx.clearRect(0,0,glow.width,glow.height); return; }
+    disStart = 0; dis = -1; R0 = ts - T.grow[0];
+  }
+  // glitch flicker every few seconds
+  if (!reduce && now > T.grow[0] && ts > nextGlitch) {
+    glitchRows = new Map();
+    const r0 = Math.random()*H*.8 | 0, n = 1 + Math.random()*4 | 0;
+    for (let k = 0; k < n; k++) glitchRows.set(r0 + k, (Math.random() < .5 ? -1 : 1)*(1 + Math.random()*4 | 0));
+    glitchEnd = ts + 90 + Math.random()*90; nextGlitch = ts + 2200 + Math.random()*3500;
+  }
+  if (glitchRows && ts > glitchEnd) glitchRows = null;
+  if (sc > 0) render(o, sc, yaw); else zb.fill(-1e9);
+  const dot = now < T.grow[0] ? sm(0, 400, now)*(.6 + .4*Math.sin(now/90)) : sc < .3 ? 1 - sc/.3 : 0;
+  paint(dot, ts);
+}
+
+// ---- message ----
+const $ = id => document.getElementById(id);
+const titleEl = $('title'), noteEl = $('note');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let typeId = 0;
+async function type(el, text, speed){
+  const id = typeId;
+  for (let i = 1; i <= text.length; i++) { if (id !== typeId) return; el.textContent = text.slice(0, i); await sleep(speed); }
+}
+// ---- lyrics, timed to the song ----
+const SYNC = /[?&]sync\b/.test(location.search);
+const audio = new Audio(SONG);
+audio.preload = 'auto';
+let lines = LYRICS.length ? LYRICS.map(([t, txt]) => ({t: +t, txt: String(txt)})) : null;
+function spreadText(dur){
+  // Option A: spread the pasted lines evenly between FIRST_LINE_AT and near the end
+  let raw = LYRICS_TEXT.split('\n');
+  while (raw.length && !raw[0].trim()) raw.shift();
+  while (raw.length && !raw[raw.length-1].trim()) raw.pop();
+  if (!raw.length) return [];
+  const end = Math.max(FIRST_LINE_AT + 10, (dur || 240) - 12), gap = (end - FIRST_LINE_AT)/raw.length;
+  return raw.map((txt, i) => ({t: FIRST_LINE_AT + i*gap, txt: txt.trim()}));
+}
+if (!lines) { lines = spreadText(0); audio.addEventListener('loadedmetadata', () => { if (!LYRICS.length) lines = spreadText(audio.duration); }); }
+const hasLyrics = () => lines.some(l => l.txt);
+let shown = -2, stamps = [];
+function lineAt(sec){
+  if (SYNC) return stamps.length - 1;
+  let i = -1;
+  while (i + 1 < lines.length && lines[i+1].t <= sec) i++;
+  return i;
+}
+function showLine(i){
+  shown = i; typeId++;
+  const cur = i >= 0 ? lines[i].txt : '';
+  let nx = '';
+  for (let k = i + 1; k < lines.length; k++) { nx = lines[k].txt; break; }
+  noteEl.textContent = nx;
+  if (cur) type(titleEl, cur, 22); else titleEl.textContent = '';
+}
+setInterval(() => {
+  if (gone || !hasLyrics() || audio.paused && !audio.ended && !SYNC) return;
+  const i = audio.ended && !SYNC ? -1 : lineAt(audio.currentTime);
+  if (i !== shown) showLine(i);
+}, 80);
+async function onDone(){
+  if (hasLyrics()) return;
+  titleEl.classList.remove('lyric'); noteEl.classList.remove('next');
+  await type(titleEl, FALLBACK_TITLE, 90);
+}
+
+function start(){
+  typeId++;
+  if (hasLyrics()) { titleEl.classList.add('lyric'); noteEl.classList.add('next'); shown = -2; }
+  else { titleEl.textContent = ''; noteEl.textContent = ''; }
+  finished = false; parts = []; disStart = 0; dis = -1; lastDraw = 0;
+  R0 = performance.now();
+  if (!running) { running = true; requestAnimationFrame(loop); }
+}
+
+// tap the rose: while the song plays it spins faster, after that it breaks apart and regrows
+stage.addEventListener('pointerdown', () => {
+  if (SYNC || gone || !running) return;
+  if (!audio.paused && !audio.ended) spinBoost = Math.min(spinBoost + TAP_SPIN, TAP_SPIN*3);
+  else if (finished && !disStart) disStart = performance.now();
+});
+
+// when the song ends, the rose breaks apart and drifts away, and the page goes quiet
+let gone = false;
+audio.addEventListener('ended', () => {
+  if (SYNC) return;
+  gone = true; parts = [];
+  disStart = performance.now();
+  titleEl.textContent = ''; noteEl.textContent = '';
+});
+addEventListener('resize', size);
+
+// ---- the song ----
+let ac = null;
+function startMusic(){
+  if (ac) return;
+  ac = true;
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  audio.volume = 1;
+  const p = audio.play();
+  if (p && p.catch) p.catch(() => {});
+  if (SYNC) startSync();
+}
+
+// ---- ?sync mode: tap along to the song to time each line ----
+function startSync(){
+  if (!lines.length) lines = spreadText(audio.duration);
+  const box = document.createElement('div'); box.id = 'sync';
+  document.body.appendChild(box);
+  const help = () => {
+    box.textContent = `sync: tap the screen (or press space) the moment each line starts. ` +
+      `z = undo, enter = finish. ${stamps.length}/${lines.length} done.` +
+      (lines[stamps.length] ? ` next: "${lines[stamps.length].txt || '(pause)'}"` : '');
+  };
+  const finish = () => {
+    const out = 'const LYRICS = [\n' + lines.map((l, i) =>
+      `  [${(stamps[i] ?? l.t).toFixed(1)}, ${JSON.stringify(l.txt)}],`).join('\n') + '\n];';
+    box.textContent = 'done. copy this over the LYRICS list in index.html:';
+    const ta = document.createElement('textarea'); ta.value = out; ta.readOnly = true;
+    box.appendChild(ta); ta.focus(); ta.select();
+    done = true;
+  };
+  let done = false;
+  const stamp = () => { if (done) return; stamps.push(audio.currentTime); help(); if (stamps.length >= lines.length) finish(); };
+  addEventListener('pointerdown', e => { if (e.target.closest('#sync')) return; stamp(); });
+  addEventListener('keydown', e => {
+    if (done) return;
+    if (e.key === ' ') { e.preventDefault(); stamp(); }
+    else if (e.key === 'z') { stamps.pop(); help(); }
+    else if (e.key === 'Enter') finish();
+  });
+  audio.addEventListener('ended', () => { if (!done) finish(); });
+  help();
+}
+
+// ---- intro ----
+const term = $('term'), openBtn = $('open'), intro = $('intro');
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function intro1(){
+  const lines = [['$', `./bloom --for ${NAME || 'you'}`], ['>', 'az igazi rózsák elhervadnak.'], ['>', 'ez sosem fog.']];
+  let html = '';
+  for (const [pr, l] of lines) {
+    for (let i = 0; i <= l.length; i++) {
+      term.innerHTML = html + `<span class="p">${pr} </span>` + esc(l.slice(0,i)) + '<span class="cur"></span>';
+      await sleep(reduce ? 0 : 52);
+    }
+    html += `<span class="p">${pr} </span>` + esc(l) + '\n';
+    await sleep(reduce ? 0 : 420);
+  }
+  term.innerHTML = html + '<span class="p">$ </span><span class="cur"></span>';
+  openBtn.disabled = false; openBtn.classList.add('on'); openBtn.focus({preventScroll:true});
+}
+
+openBtn.addEventListener('click', async () => {
+  startMusic();
+  openBtn.disabled = true; openBtn.classList.remove('on');
+  let base = term.innerHTML.replace(/<span class="cur"><\/span>$/, '');
+  for (const step of ['szirmok betöltése', 'árnyékolás']) {
+    term.innerHTML = base + step + '...';
+    await sleep(reduce ? 0 : 380);
+    base += `${step}... <span class="ok">[ok]</span>\n<span class="p">$ </span>`;
+  }
+  for (let i = 0; i <= 12; i++) {
+    term.innerHTML = base + 'virágzás [' + '#'.repeat(i) + '.'.repeat(12-i) + '] ' + Math.round(i/12*100) + '%';
+    await sleep(reduce ? 0 : 75);
+  }
+  await sleep(250);
+  intro.style.opacity = 0;
+  start();
+  setTimeout(() => intro.remove(), 850);
+});
+
+const fontReady = document.fonts ? Promise.race([document.fonts.load(FONT(16)), sleep(1500)]) : Promise.resolve();
+fontReady.then(() => { size(); intro1(); });
+}
+</script>
+</body>
+</html>
